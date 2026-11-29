@@ -47,6 +47,10 @@ Optional. `lock` (default `true`): only one gate runs at a time per repo, across
 
 Optional. `mode` controls phase 1b of `ship`, where the crew sketches 2 or 3 approaches as throwaway code before the ticket is locked: `ask` (default) asks you when a ticket looks complex, `auto` prototypes complex tickets without asking, `off` never prototypes and the captain just recommends one approach. `options` (default `3`, max `3`): how many approaches to sketch. Saying "prototype this" or "no prototypes" in the interview overrides the setting for that run.
 
+## `size`
+
+Optional, used by `scripts/report-facts.sh`. `maxLines` (default `600`) and `maxFiles` (default `20`) are the split limits; `exclude` is a regex of paths not counted (default: test and fixture folders, `.test.`/`.spec.` files, snapshots, lockfiles, generated files).
+
 ## `policy`
 
 | Key | Default | Meaning |

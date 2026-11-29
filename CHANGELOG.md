@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/), and the project uses semantic versioning.
 
+## [0.3.19] - 2026-11-29
+
+### Added
+
+- `scripts/preflight.sh`: intake branch checks as JSON (name, suffix, protected, main checkout, clean tree, remote, open PR, fetch).
+- `scripts/spawn.sh`: creates the worktree for `--new`, `--pr` or `--branch` with every name and clash check; `/shipcrew:spawn` now calls it.
+- `scripts/redproof.sh`: runs new tests against the base commit in a throwaway worktree and records yes, suspect or no per file.
+- `scripts/report-facts.sh`: gate marker, red-proof counts, size against the limit, crew log rows and tokens for the final report. New optional `size` config.
+- `scripts/fetch-threads.sh`: unresolved review threads with the trust rules applied (trusted authors and bots, HTML comments stripped, own comments dropped).
+- `usage.sh --latest --md` for a markdown token table of the current run.
+- All of the above covered by `scripts/selftest.sh` (62 checks).
+
 ## [0.3.18] - 2026-11-27
 
 ### Added

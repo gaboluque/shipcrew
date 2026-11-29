@@ -145,7 +145,7 @@ ship <change>:
 2. Fetch the ticket once with whatever fits (tracker MCP tool, `gh issue view`, a file, or pasted text). Write it raw to `PLAN/ticket-source.md`. Record the id, title, acceptance criteria (ACs), business rules and out-of-scope notes.
 3. **Size check.** Would one PR be too big to review well? Signals: several apps touched, schema plus behavior plus UI, more than one independent behavior, a refactor mixed with a feature, over ~400 changed lines or ~15 files. **Hard limit: over ~600 changed lines (not counting tests, fixtures, generated files) or ~20 files is split unless the user says at G1 it stays one PR.** To split: propose numbered slices with dependencies and a recommendation, wait for approval, then hand each slice to its own `/shipcrew:spawn`. Dependent slices are stacked: each branch is cut from the previous one.
 4. Derive `change` (kebab-case, 2 to 5 words, no ticket id). Abort if `PLAN` already exists.
-5. **Branch preflight.** `git branch --show-current` must match `policy.branchTypes` as `<type>/<kebab>` and must not end in `-<digit>`. If it doesn't, rename it locally now (`git branch -m <type>/<kebab>`, type from the ticket: `fix` for bugs, `chore` for tooling, docs, tests, refactors, otherwise `feat`) and say so in one line. **Never rename a branch that has an open PR or exists on the remote** (it would close the PR): stop and ask. Stop if you are in the main checkout or on a protected branch. Run `git fetch origin <baseBranch>` and check the tree is clean.
+5. **Branch preflight.** Run `"${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh"` and read its JSON; don't re-check by hand. It checks the name against `policy.branchTypes` (`<type>/<kebab>`, no `-<digit>` suffix), protected branch, main checkout, clean tree, and fetches `origin/<baseBranch>`. On a name problem with `renameable: true`, rename locally now (`git branch -m <type>/<kebab>`, type from the ticket: `fix` for bugs, `chore` for tooling, docs, tests, refactors, otherwise `feat`), rerun it, and say so in one line. **Never rename a branch with `hasPR` or `hasRemote` true** (it would close the PR): stop and ask. Any other problem: stop and report it.
 
 ### 1. Interview (you, in the main session)
 
@@ -198,9 +198,9 @@ Lead with the **risk tier** and **evidence**, then the rest:
 
 - PR URL, branch, head SHA, ticket id
 - **Risk tier:** `high` if the diff touches auth or permissions, payments, sensitive data, a migration or backfill, or an external contract; `medium` for new endpoints, status changes or background jobs; `low` otherwise. One line why.
-- **Evidence:** local gate and CI results, red-proof result per spec, UI screenshots when UI changed, the reviewer's mutation spot-check result, changed lines and files against the size limit
+- **Evidence:** run `"${CLAUDE_PLUGIN_ROOT}/scripts/report-facts.sh" <change>` and copy its Evidence and Crew log blocks (gate marker for the head commit, red-proof counts, size against the limit, one row per report, tokens). Add CI results, UI screenshots when UI changed, and the reviewer's mutation spot-check result yourself.
 - **Rollback:** the ticket's rollback line (revert, flag, or why not reversible)
-- Crew log: one line per task (owner, outcome, retries, model, report path, tokens from `scripts/usage.sh` when available)
+- Crew log: one line per task (owner, outcome, retries, model, report path, tokens). `report-facts.sh` gives the result, report path and token rows; add owner, retries and model from your own notes
 - Decisions taken, sensitive-data checks, open review threads, coverage gaps
 - **Lessons** logged this run, and promotion candidates (`Seen` ≥ 2)
 

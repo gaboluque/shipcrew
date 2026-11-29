@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
 # Prints where tokens went in recent Claude Code sessions of this project: per session, the captain
 # (main conversation) and each subagent (by type and description), for tuning the crew.
-# Usage: usage.sh [--days N] [--match <text>] [--dir <projects dir>]...
+# Usage: usage.sh [--days N] [--match <text>] [--dir <projects dir>]... [--latest] [--md]
+# --latest: only the newest session (the captain's current run). --md: markdown rows (who | new+out | turns) for the final report.
 # Columns: new = fresh input + cache writes, cached = cache reads, out = output tokens, turns = API calls.
 # "new + out" is the real cost driver; cached tokens are billed at a fraction. Stdout only; nothing is stored.
 set -u
 command -v jq >/dev/null || { echo "usage: jq is required" >&2; exit 2; }
-days=7; matches=(); dirs=()
+days=7; matches=(); dirs=(); latest=0; md=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --days) days=$2; shift 2;;
     --match) matches+=("$2"); shift 2;;
     --dir) dirs+=("$2"); shift 2;;
+    --latest) latest=1; shift;;
+    --md) md=1; shift;;
     *) echo "usage: unknown option $1" >&2; exit 2;;
   esac
 done
@@ -37,8 +40,8 @@ sum() {
       (map(.message.usage.cache_read_input_tokens//0) | add // 0),
       (map(.message.usage.output_tokens//0) | add // 0), length ] | @tsv' "$1" 2>/dev/null
 }
-printf '%-9s %-28s %9s %10s %8s %6s\n' session who new cached out turns
-found=0; seen=""
+# Collect candidate sessions (mtime, path), newest last.
+cands=""; seen=""
 for d in "${dirs[@]}"; do
   [ -d "$d" ] || continue
   for p in "$d"/*/; do
@@ -47,16 +50,30 @@ for d in "${dirs[@]}"; do
     [ $ok = 1 ] || continue
     while IFS= read -r f; do
       sid=$(basename "$f" .jsonl)
-      case " $seen " in *" $sid "*) continue;; esac; seen="$seen $sid"; found=$((found+1))
-      read -r n c o t < <(sum "$f"); printf '%-9s %-28s %9s %10s %8s %6s\n' "${sid:0:8}" "captain (main)" "${n:-0}" "${c:-0}" "${o:-0}" "${t:-0}"
-      for s in "$p$sid"/subagents/agent-*.jsonl; do
-        [ -f "$s" ] || continue
-        meta="${s%.jsonl}.meta.json"
-        who=$(jq -r '"\(.agentType // "?"): \(.description // "")"' "$meta" 2>/dev/null || echo "?")
-        read -r n c o t < <(sum "$s"); printf '%-9s %-28s %9s %10s %8s %6s\n' "" "  ${who:0:26}" "${n:-0}" "${c:-0}" "${o:-0}" "${t:-0}"
-      done
-    done < <(find "$p" -maxdepth 1 -name '*.jsonl' -mtime "-$days" 2>/dev/null | sort)
+      case " $seen " in *" $sid "*) continue;; esac; seen="$seen $sid"
+      cands="$cands$(stat -f %m "$f" 2>/dev/null || stat -c %Y "$f")	$f
+"
+    done < <(find "$p" -maxdepth 1 -name '*.jsonl' -mtime "-$days" 2>/dev/null)
   done
 done
+list=$(printf '%s' "$cands" | sort -n | cut -f2-)
+[ $latest = 1 ] && list=$(printf '%s\n' "$list" | tail -n 1)
+found=0
+if [ $md = 1 ]; then echo "| Who | Tokens (new+out) | Turns |"; echo "|---|---|---|"; else printf '%-9s %-28s %9s %10s %8s %6s\n' session who new cached out turns; fi
+while IFS= read -r f; do
+  [ -z "$f" ] && continue; found=$((found+1))
+  sid=$(basename "$f" .jsonl); p="$(dirname "$f")/"
+  read -r n c o t < <(sum "$f")
+  if [ $md = 1 ]; then echo "| captain | $(( ${n:-0} + ${o:-0} )) | ${t:-0} |"
+  else printf '%-9s %-28s %9s %10s %8s %6s\n' "${sid:0:8}" "captain (main)" "${n:-0}" "${c:-0}" "${o:-0}" "${t:-0}"; fi
+  for s in "$p$sid"/subagents/agent-*.jsonl; do
+    [ -f "$s" ] || continue
+    meta="${s%.jsonl}.meta.json"
+    who=$(jq -r '"\(.agentType // "?"): \(.description // "")"' "$meta" 2>/dev/null || echo "?")
+    read -r n c o t < <(sum "$s")
+    if [ $md = 1 ]; then echo "| ${who//|//} | $(( ${n:-0} + ${o:-0} )) | ${t:-0} |"
+    else printf '%-9s %-28s %9s %10s %8s %6s\n' "" "  ${who:0:26}" "${n:-0}" "${c:-0}" "${o:-0}" "${t:-0}"; fi
+  done
+done <<<"$list"
 [ $found -eq 0 ] && echo "usage: no conversations in the last $days days matched ${matches[*]}" >&2
 exit 0

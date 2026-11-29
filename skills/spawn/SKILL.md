@@ -27,25 +27,19 @@ Read `.shipcrew/config.json` for `baseBranch`, `policy` and `worktree`.
 
 **Naming new work.** `<type>`: `fix` if the input says bug, fix, crash, error or regression; `chore` for refactor, tooling, docs, tests, deps or cleanup; otherwise `feat`. `<kebab>`: 2 to 5 words from the ticket or brief title, with no ticket id and never the worktree folder name verbatim. When all you have is an id (you can't read the tracker here), use `<type>/<id-lowercased>`; the captain renames it at intake once he has read the ticket (safe: no PR exists yet).
 
-**Preflight, before creating anything:**
-
-1. The name matches `policy.branchTypes` as `<type>/<kebab>` and doesn't end in `-<digit>`.
-2. It is free locally (`git branch --list <branch>`) and on the remote (`git ls-remote --heads origin <branch>`). If it exists with an open PR, switch to the PR rows above. If it exists without a PR, stop and ask: reuse it or pick another name. **Never let a tool resolve a clash by adding `-2`.**
-3. If the branch is already checked out in another worktree (`git worktree list`), say so and stop, or reuse that worktree if it is the one the user means.
+**Preflight** is done by the script in step 2: the name must match `policy.branchTypes` as `<type>/<kebab>` with no `-<digit>` suffix, be free locally and on the remote (an existing branch with an open PR means the PR rows above; without a PR, ask: reuse or another name), and not be checked out in another worktree.
 
 ## 2. Create the worktree
 
-Default (`worktree.mode` = `git`):
+Run the script; it does the preflight above (name, suffix, local and remote clash, checked out elsewhere, folder taken), creates the worktree under `worktree.root` (default `../<repo>-worktrees`) and verifies the branch:
 
 ```bash
-git fetch origin <base>
-git worktree add "<worktree.root>/<name>" -b <branch> origin/<base>      # new branch
-git worktree add "<worktree.root>/<name>" <branch>                        # existing local branch
+"${CLAUDE_PLUGIN_ROOT}/scripts/spawn.sh" --new <type>/<kebab> [--base origin/<previous slice's branch>] [--name <folder>]   # new work or a stacked slice
+"${CLAUDE_PLUGIN_ROOT}/scripts/spawn.sh" --pr <n>                  # the PR's head branch
+"${CLAUDE_PLUGIN_ROOT}/scripts/spawn.sh" --branch <name>           # an existing branch, local or remote
 ```
 
-`worktree.root` defaults to `../<repo>-worktrees`. For an existing remote branch use `git worktree add --track -b <branch> <path> origin/<branch>`. Using another worktree manager is fine as long as the result is a worktree on exactly `<branch>`; `docs/ADAPTERS.md` lists what to check.
-
-After creation verify `git -C <path> branch --show-current` equals `<branch>`. If a tool added a suffix and the branch is local-only, fix it with `git branch -m`; otherwise report it.
+Exit 1 means refused, with the reason on stderr: report it, and for a clash ask the user (reuse or another name). Never work around a refusal by adding `-2`. The last line of stdout is the worktree path. Your own work is choosing the row in the table and the name; the script does the rest. Using another worktree manager is fine as long as the result is a worktree on exactly `<branch>`; `docs/ADAPTERS.md` lists what to check.
 
 ## 3. Free-text work
 

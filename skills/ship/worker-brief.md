@@ -19,8 +19,8 @@ The spec holds only what is specific to the task. `PLAN` and `WT` (the worktree)
 A test that never failed proves nothing. For every new or changed test, show it fails without the change and for the right reason (an assertion about the new behavior, not a load or setup error).
 
 - **Tests task** (code not written yet): run the new tests once and keep the trimmed failing output.
-- **Build or fix task** (tests and code together): after green, run the new tests against the base commit with the production code reverted: `git -C WT worktree add --detach <scratch>/base <base sha>`, copy only the new or changed test files in, run them there, then `git worktree remove --force` it.
-- Write the trimmed output to `PLAN/reports/<task>-red.txt` and list each test with `fails without the change: yes/no` in your report. A test that passes without the change is rewritten or dropped, not reported as covered.
+- **Build or fix task** (tests and code together): after green, run `"${CLAUDE_PLUGIN_ROOT}/scripts/redproof.sh" --task <task> --base <base sha> --app <app path> --run '<the app's test command with {files}>' --plan PLAN [--link node_modules] <new or changed test files, relative to the app>`. It runs each file against the base commit in a throwaway worktree and writes `PLAN/reports/<task>-red.txt` and `<task>-red.summary`. Don't do this by hand.
+- List each test file with the script's verdict in your report: `yes` (fails without the change), `suspect` (fails, but looks like a load or setup error: fix the test, not proof yet), `no` (passes without it). A test that passes without the change is rewritten or dropped, not reported as covered.
 
 ## Monitoring points
 
