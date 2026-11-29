@@ -71,6 +71,8 @@ Push when CI is green · resolve the review threads you fixed · post no replies
 | PR title is `<type>: <summary>` with the ticket id as a suffix | PreToolUse guard |
 | Protected paths ask before an edit | PreToolUse guard |
 
+Scripts the captain calls instead of doing the work itself: `preflight.sh`, `spawn.sh`, `gate.sh`, `redproof.sh`, `report-facts.sh`, `tier.sh` (review tier and risk from the diff), `progress.sh` (checklist and event log), `ci.sh` (wait for checks, save failed logs), `fetch-threads.sh` (trusted threads, likely-fixed split out) and `resolve-threads.sh`.
+
 Everything else (red proof, review discipline, interview, rollback, risk tier, sensitive-data and untrusted-input rules) is instruction-level: written in the skills and agents, checked by the reviewer, and promoted to a script when it becomes checkable.
 
 ## Safety rails in the process

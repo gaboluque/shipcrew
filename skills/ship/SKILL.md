@@ -28,7 +28,7 @@ Read `.shipcrew/config.json` first (`/shipcrew:init` creates it). Plan files liv
 - **The ticket is fetched once, by you,** into `PLAN/ticket-source.md`. Subagents never call the tracker.
 - **You never edit product code.** It goes back to the implementer that owns it.
 - **Subagents get a short task spec that points at files** (`worker-brief.md`, `PLAN/ticket.md`, scope, evidence). Never paste the ticket into a spec. Subagents have no chat history.
-- **Run state lives in files**, not in the conversation: update `PLAN/progress.md` after every event so `resume` works.
+- **Run state lives in files**, not in the conversation: record every phase change with `"${CLAUDE_PLUGIN_ROOT}/scripts/progress.sh"` (`done`, `skip`, `note`) so `resume` works. Never edit `progress.md` by hand.
 - **One writer per worktree at a time.** Phases run in dependency order. Reviewers are read-only.
 - **Retry cap 3** per failing step or review loop, then escalate to the user.
 - **Hooks enforce the mechanical rules** (see `docs/WORKFLOW.md`): branch names, gate before push, no attribution lines, PR titles, no renames that close a PR. If a hook blocks you, fix the cause. `SHIPCREW_GATE=ci` and `SHIPCREW_SKIP_GUARD=1` are only for the user's explicit say-so.
@@ -119,23 +119,9 @@ Correct concise response:
 
 Everything between G1 and G2 runs without the user.
 
-## Progress checklist (copy to `PLAN/progress.md`)
+## Progress
 
-```
-ship <change>:
-- [ ] 0 Intake
-- [ ] 1 Interview
-- [ ] 1b Prototypes compared (complex tickets only)
-- [ ] 2 ticket.md locked (G1)
-- [ ] 3 Build: tests, then code, per app (red proof saved)
-- [ ] 4 Review (+ fix loop)
-- [ ] 5 Local gate, draft PR
-- [ ] 6 CI green
-- [ ] 7 Bot review rounds (optional)
-- [ ] 8 Final report (G2)
-- [ ] 9 Test on staging (optional)
-- [ ] 10 Monitor after deploy (optional)
-```
+`"${CLAUDE_PLUGIN_ROOT}/scripts/progress.sh"` owns `PLAN/progress.md`: `init <change>` once at intake, `done <change> <phase> [note]` and `skip <change> <phase> <why>` at each phase change, `note <change> <text>` for events (G1 approved, escalation, a retry), `next <change>` for the first open phase. Phases: 0 Intake · 1 Interview · 1b Prototypes (complex tickets only) · 2 Lock (G1) · 3 Build · 4 Review · 5 Gate and draft PR · 6 CI · 7 Bot rounds (optional) · 8 Final report (G2) · 9 Staging test (optional) · 10 Monitor (optional).
 
 ## Phases
 
@@ -144,7 +130,7 @@ ship <change>:
 1. Read `.shipcrew/config.json`, then `lessons/*.md` for your role and the implementers' roles, and apply every `active` lesson.
 2. Fetch the ticket once with whatever fits (tracker MCP tool, `gh issue view`, a file, or pasted text). Write it raw to `PLAN/ticket-source.md`. Record the id, title, acceptance criteria (ACs), business rules and out-of-scope notes.
 3. **Size check.** Would one PR be too big to review well? Signals: several apps touched, schema plus behavior plus UI, more than one independent behavior, a refactor mixed with a feature, over ~400 changed lines or ~15 files. **Hard limit: over ~600 changed lines (not counting tests, fixtures, generated files) or ~20 files is split unless the user says at G1 it stays one PR.** To split: propose numbered slices with dependencies and a recommendation, wait for approval, then hand each slice to its own `/shipcrew:spawn`. Dependent slices are stacked: each branch is cut from the previous one.
-4. Derive `change` (kebab-case, 2 to 5 words, no ticket id). Abort if `PLAN` already exists.
+4. Derive `change` (kebab-case, 2 to 5 words, no ticket id). Abort if `PLAN` already exists. Then run `progress.sh init <change>`.
 5. **Branch preflight.** Run `"${CLAUDE_PLUGIN_ROOT}/scripts/preflight.sh"` and read its JSON; don't re-check by hand. It checks the name against `policy.branchTypes` (`<type>/<kebab>`, no `-<digit>` suffix), protected branch, main checkout, clean tree, and fetches `origin/<baseBranch>`. On a name problem with `renameable: true`, rename locally now (`git branch -m <type>/<kebab>`, type from the ticket: `fix` for bugs, `chore` for tooling, docs, tests, refactors, otherwise `feat`), rerun it, and say so in one line. **Never rename a branch with `hasPR` or `hasRemote` true** (it would close the PR): stop and ask. Any other problem: stop and report it.
 
 ### 1. Interview (you, in the main session)
@@ -178,7 +164,7 @@ Rules that apply to every task: a test must fail without the change and for the 
 
 ### 4. Review (reviewer subagent) and fix loop
 
-Dispatch the `reviewer` subagent with the ticket, the worktree and a tier by diff size (`tiny` < 40 changed lines, `lite` < 200, `standard` < 600, `full` above, or any change touching auth, money, migrations or sensitive data). Route each Blocker and Major to its owning implementer as a fix task; you decide on Minors and Nits. After fixes, re-review only the fix commits (`delta`). Stop after 3 loops and escalate; nothing is pushed with an open Blocker.
+Run `"${CLAUDE_PLUGIN_ROOT}/scripts/tier.sh"` (add `--delta <sha>` for a re-review) and dispatch the `reviewer` subagent with the ticket, the worktree and the tier it returns. The tier weighs more than size: critical paths (auth, money, migrations, secrets, infra), risky added lines, sensitive-data names, code without tests, tests removed, several apps, files that keep getting fixed. Any `high` signal means `full`. You may raise the tier, with a reason, never lower it. Give the reviewer the `signals` so it starts where the risk is. Route each Blocker and Major to its owning implementer as a fix task; you decide on Minors and Nits. After fixes, re-review only the fix commits (`delta`). Stop after 3 loops and escalate; nothing is pushed with an open Blocker.
 
 ### 5. Local gate and draft PR
 
@@ -186,7 +172,7 @@ The owner runs `"${CLAUDE_PLUGIN_ROOT}/scripts/gate.sh"` (the checks CI runs, pe
 
 ### 6. CI
 
-After the push, watch CI with `gh pr checks <n> --watch` as a background command (`run_in_background`): it costs no tokens until it exits, so don't poll it or wrap it in a subagent. On red, route the failing job's log to the owner as a `ci-fix` task and push the fix (cap 3, then escalate). **Never report done, ready or green before CI settles green,** and never wait for the user to tell you CI failed.
+After the push, run `"${CLAUDE_PLUGIN_ROOT}/scripts/ci.sh" <pr> --change <change>` as a background command (`run_in_background`): it costs no tokens until it exits, so don't poll it or wrap it in a subagent. It prints one JSON line: `green`, `red`, `timeout` or `none`. On `red` it has saved the tail of every failed job to `logPath`: route that file to the owner as a `ci-fix` task and push the fix (cap 3 by `attempt`, then escalate). **Never report done, ready or green before CI settles green,** and never wait for the user to tell you CI failed.
 
 ### 7. Bot review rounds (optional)
 
@@ -197,7 +183,7 @@ If `review.botRounds` > 0: for each round, wait for the bot with a background `g
 Lead with the **risk tier** and **evidence**, then the rest:
 
 - PR URL, branch, head SHA, ticket id
-- **Risk tier:** `high` if the diff touches auth or permissions, payments, sensitive data, a migration or backfill, or an external contract; `medium` for new endpoints, status changes or background jobs; `low` otherwise. One line why.
+- **Risk tier:** the `risk` that `scripts/tier.sh` returns for the whole diff (`high` with any critical-path, risky-line or sensitive-data signal; `medium` for contracts, routes, jobs, dependencies, config or a score of 2+; `low` otherwise). One line why, from its top `signals`. Raise it with a reason if you know better; never lower it.
 - **Evidence:** run `"${CLAUDE_PLUGIN_ROOT}/scripts/report-facts.sh" <change>` and copy its Evidence and Crew log blocks (gate marker for the head commit, red-proof counts, size against the limit, one row per report, tokens). Add CI results, UI screenshots when UI changed, and the reviewer's mutation spot-check result yourself.
 - **Rollback:** the ticket's rollback line (revert, flag, or why not reversible)
 - Crew log: one line per task (owner, outcome, retries, model, report path, tokens). `report-facts.sh` gives the result, report path and token rows; add owner, retries and model from your own notes
@@ -222,12 +208,12 @@ Fixes review comments on an existing PR. `change` = `pr-<n>-fixes`.
 2. **Branch preflight (hard stop).** The worktree must be on the PR's `headRefName`, which must match policy and not end in `-<digit>`. Never create or rename a branch to work around a mismatch. Push with `git push origin HEAD:<headRefName>`.
 3. **Interview only what's open.** Items the triage settled aren't re-asked.
 4. **Lock** a short `ticket.md`: one AC per item, a test per behavior change, ship defaults. **G1 is waived when the items were picked in `/shipcrew:triage-comments`:** the user's answers were the go-ahead. State the lock in one line and start building. Items not picked stay open, never ask about them. Ask only if a pick is still ambiguous or the head sha moved. A fix run started any other way keeps G1.
-5. **Build, review (delta), local gate, push when CI is green, resolve fixed threads.** One commit per app, no new PR.
+5. **Build, review (delta), local gate, push when CI is green, resolve fixed threads.** One commit per app, no new PR. Resolve with `"${CLAUDE_PLUGIN_ROOT}/scripts/resolve-threads.sh" <pr> <thread id>...` (the ids are in `triage.md`); it refuses ids that aren't threads of this PR and posts no reply.
 6. **Final report** per item: fixed or not, commit, test, thread resolved.
 
 ## Resume
 
-Read `PLAN/progress.md`, `ticket.md`, and the latest reports. Continue from the first unchecked phase. A cheaper model is fine for supervising; escalate to the user on any decision the ticket doesn't settle.
+Run `"${CLAUDE_PLUGIN_ROOT}/scripts/progress.sh" next <change>` and read `ticket.md` and the `latestReports` it lists. Continue from the phase it names (an `optional` one may be skipped with `progress.sh skip`). A cheaper model is fine for supervising; escalate to the user on any decision the ticket doesn't settle.
 
 ## Crew and models
 

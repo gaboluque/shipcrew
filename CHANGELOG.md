@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/), and the project uses semantic versioning.
 
+## [0.3.20] - 2026-11-29
+
+### Added
+
+- `scripts/tier.sh`: review tier and risk level from the diff, not size alone: critical paths, risky added lines, sensitive-data names, code without tests, tests removed, several apps, files that keep getting fixed. Any high signal means `full`. New optional `risk` config (`paths`, `content`, `sensitive`, `noDefaults`).
+- `scripts/progress.sh`: owns `progress.md` (`init`, `done`, `skip`, `note`, `next`, `list`), so the captain stops rewriting it and `resume` is one call.
+- `scripts/ci.sh`: waits for PR checks with no token cost and prints one JSON result; on red it saves the tail of each failed job's log and counts attempts for the retry cap.
+- `scripts/resolve-threads.sh`: resolves review threads by id after checking each belongs to the PR; never replies.
+- All new scripts covered by `scripts/selftest.sh` (now 95 checks).
+- `fetch-threads.sh` splits off `likelyFixed` threads (GitHub outdated, or the commented lines changed in a later commit) so the triager skips them; `--all` keeps them.
+
+### Fixed
+
+- `report-facts.sh` size exclusion: `awk -v` stripped the backslashes in the regex, so a path like `special/` counted as a test file.
+
 ## [0.3.19] - 2026-11-29
 
 ### Added

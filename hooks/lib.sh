@@ -35,3 +35,8 @@ shipcrew_is_exempt_branch() {
 shipcrew_is_protected_branch() {
   jq -e --arg b "$1" '(.policy.protectedBranches // ["main","master","develop","development"]) | index($b)' "$SHIPCREW_CONFIG" >/dev/null 2>&1
 }
+
+# Regex of paths that do not count toward diff size (tests, fixtures, snapshots, lockfiles, generated files).
+shipcrew_size_exclude() {
+  cfg '.size.exclude' '(^|/)(spec|test|tests|__tests__|fixtures|__snapshots__)/|\.(test|spec)\.|\.snap$|(^|/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|Gemfile\.lock)$|\.generated\.|__generated__'
+}

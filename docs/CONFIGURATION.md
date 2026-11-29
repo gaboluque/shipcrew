@@ -51,6 +51,19 @@ Optional. `mode` controls phase 1b of `ship`, where the crew sketches 2 or 3 app
 
 Optional, used by `scripts/report-facts.sh`. `maxLines` (default `600`) and `maxFiles` (default `20`) are the split limits; `exclude` is a regex of paths not counted (default: test and fixture folders, `.test.`/`.spec.` files, snapshots, lockfiles, generated files).
 
+## `risk`
+
+Optional, used by `scripts/tier.sh` (review depth and the final report's risk tier). The built-in rules cover critical paths (auth, money, migrations, secrets, infra), risky added lines (destructive SQL, skipped authorization, unsafe html or exec, raw SQL, new env vars or flags) and sensitive-data names. Add your own:
+
+| Key | Meaning |
+|---|---|
+| `paths` | List of `{ "name", "level": "high"\|"medium", "pattern" }`. A file path regex; `high` forces the `full` tier |
+| `content` | Same shape, matched against added lines of production files |
+| `sensitive` | Regex of field names that mark sensitive data (replaces the default list; a hit is `high`) |
+| `noDefaults` | `true` drops the built-in path and content rules and uses only yours |
+
+Example: `"risk": { "paths": [{ "name": "ledger", "level": "high", "pattern": "(^|/)ledger/" }], "sensitive": "diagnosis|prescription|ssn" }`
+
 ## `policy`
 
 | Key | Default | Meaning |

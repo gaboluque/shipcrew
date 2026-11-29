@@ -38,9 +38,10 @@ done
 if [ $tot = 0 ]; then echo "- Red proof: no summaries found in \`$plan/reports\`"
 else echo "- Red proof: $yes of $tot test files fail without the change${odd:+; exceptions:${odd%;}}"; fi
 # Size.
-ex=$(cfg '.size.exclude' '(^|/)(spec|test|tests|__tests__|fixtures|__snapshots__)/|\.(test|spec)\.|\.snap$|(^|/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|Gemfile\.lock)$|\.generated\.|__generated__')
+ex=$(shipcrew_size_exclude)
 maxl=$(cfg '.size.maxLines' 600); maxf=$(cfg '.size.maxFiles' 20)
-read -r lines files < <(git diff --numstat "$base" HEAD | awk -F'\t' -v ex="$ex" '$3 !~ ex { if ($1 != "-") l += $1 + $2; f++ } END { print l+0, f+0 }')
+export EX="$ex"   # through the environment: awk -v would strip the backslashes
+read -r lines files < <(git diff --numstat "$base" HEAD | awk -F'\t' 'BEGIN { ex = ENVIRON["EX"] } $3 !~ ex { if ($1 != "-") l += $1 + $2; f++ } END { print l+0, f+0 }')
 verdict=ok; { [ "$lines" -gt "$maxl" ] || [ "$files" -gt "$maxf" ]; } && verdict="over the limit (split unless the user said it stays one PR)"
 echo "- Size: $lines lines, $files files against $maxl / $maxf: $verdict"
 # Crew log.

@@ -24,7 +24,9 @@ PR number, branch or the working-tree diff (default: current branch against `ori
 | `tiny` | under ~40 changed lines | one pass, correctness only |
 | `lite` | under ~200 | blind pass, right-change check, AC check |
 | `standard` | under ~600 | adds the lenses and the scale questions below |
-| `full` | above, or auth, money, migrations, sensitive data | everything, plus mutation spot-check |
+| `full` | above, or any `high` risk signal (auth, money, migrations, secrets, infra, sensitive data, skipped authorization) | everything, plus mutation spot-check |
+
+The captain gets the tier from `${CLAUDE_PLUGIN_ROOT}/scripts/tier.sh`, which also scores risk beyond size and lists its `signals`; a standalone `/shipcrew:review` can run it too. Start where the signals point.
 
 ## Passes
 
