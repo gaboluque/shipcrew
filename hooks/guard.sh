@@ -2,7 +2,9 @@
 # shipcrew PreToolUse guard (Claude Code hook). Reads the hook JSON on stdin.
 # Acts only in repos with .shipcrew/config.json. Denies attribution trailers, malformed PR titles and
 # branch renames that would close a PR. Asks before editing protected paths.
-# Skip for one command: SHIPCREW_SKIP_GUARD=1 (only on the user's explicit word).
+# Skip for one command: SHIPCREW_SKIP_GUARD=1 in the session environment, or written in front of the
+# command itself (`SHIPCREW_SKIP_GUARD=1 git push`). Only on the user's explicit word.
+# "No ticket": SHIPCREW_NO_TICKET=1 in front of `gh pr create` skips requireTicketInTitle for that command.
 [ "${SHIPCREW_SKIP_GUARD:-}" = 1 ] && exit 0
 command -v jq >/dev/null 2>&1 || exit 0
 DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P); . "$DIR/lib.sh"
@@ -14,7 +16,9 @@ cwd=$(jq -r '.cwd // empty' <<<"$in")
 SHIPCREW_CONFIG=$(shipcrew_config) || exit 0
 
 decide() { # deny|ask, reason
-  jq -n --arg d "$1" --arg r "$2" '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:$d,permissionDecisionReason:$r}}'
+  local r="$2"
+  [ "$1" = deny ] && r="$r Bypass, only if the user says so: put SHIPCREW_SKIP_GUARD=1 in front of the command, or the user can run it with '! <command>'."
+  jq -n --arg d "$1" --arg r "$r" '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:$d,permissionDecisionReason:$r}}'
   exit 0
 }
 BRANCH_RE=$(shipcrew_branch_re)
@@ -38,6 +42,9 @@ Bash)
   # Only look at the command line itself, not at heredoc bodies written into files.
   head_cmd=$(sed -E '/<<-?[[:space:]]*['\''"]?[A-Za-z_]+['\''"]?/,$d' <<<"$cmd")
   [ -z "$head_cmd" ] && head_cmd="$cmd"
+  # The hook does not see variables set inline on the command, so honor the skip written there.
+  [[ "$head_cmd" =~ (^|[;&|[:space:]])SHIPCREW_SKIP_GUARD=1([[:space:]]|$) ]] && exit 0
+  no_ticket=0; [[ "$head_cmd" =~ (^|[;&|[:space:]])SHIPCREW_NO_TICKET=1([[:space:]]|$) ]] && no_ticket=1
   is_commit=0; is_pr=0
   [[ "$head_cmd" =~ (^|[;&|[:space:]])git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+commit([[:space:]]|$) ]] && is_commit=1
   [[ "$head_cmd" =~ (^|[;&|[:space:]])gh[[:space:]]+pr[[:space:]]+(create|edit)([[:space:]]|$) ]] && is_pr=1
@@ -57,8 +64,8 @@ Bash)
       pos=$(cfg '.policy.ticketPosition' suffix); pat=$(cfg '.policy.ticketPattern' '')
       if [ -n "$pat" ] && [ "$pos" = suffix ]; then
         [[ "$title" =~ ^\[$pat\] ]] && decide deny "Put the ticket id at the END of the title, e.g. 'feat: summary [ABC-123]' (policy.ticketPosition). Got: $title"
-        if [ "$(cfg '.policy.requireTicketInTitle' false)" = true ] && ! [[ "$title" =~ \[$pat\]$ ]]; then
-          decide deny "PR title must end with the ticket id in brackets (policy.requireTicketInTitle). Got: $title"
+        if [ "$(cfg '.policy.requireTicketInTitle' false)" = true ] && [ $no_ticket = 0 ] && ! [[ "$title" =~ \[$pat\]$ ]]; then
+          decide deny "PR title must end with the ticket id in brackets (policy.requireTicketInTitle). If the user said there is no ticket, put SHIPCREW_NO_TICKET=1 in front of the command. Got: $title"
         fi
       fi
     fi

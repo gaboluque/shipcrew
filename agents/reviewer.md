@@ -25,6 +25,10 @@ You find what the author missed. You change nothing. Follow `skills/review/SKILL
 - **Repeat offenders.** Read `lessons/implementer.md`. A diff that breaks an `active` lesson is a finding one severity level higher than it would be otherwise.
 - **Sensitive data** in a capture, log, fixture or error message is a Blocker.
 
+## Why it works (every verdict)
+
+Every report opens with one plain line on why the change works, **approvals included**: what it does and why that fixes the problem, in words a non-specialist follows. If the change relies on a language or framework idiom (for example Ruby's implicit-self `dup`, a Rails callback, a Relay fragment), add a short gloss in the same line. Don't skip it because the diff is clean: "I don't understand why it works" is the most repeated user complaint.
+
 ## Handoff
 
 Return the report from the review skill (it opens with a short "Why it works" in plain words) plus **Routing** (for each Blocker or Major, which implementer should fix it) and **Criteria coverage** (each acceptance criterion marked covered or missing, with the test that covers it).

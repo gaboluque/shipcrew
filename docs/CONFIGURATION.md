@@ -22,7 +22,7 @@
 | `policy` | see below | Rules the hooks enforce |
 | `worktree` | `{ "mode": "git", "root": "../<repo>-worktrees" }` | How `/shipcrew:spawn` creates workspaces |
 | `review.botRounds` | `0` | Rounds of automated PR-bot review to triage and fix after the PR opens |
-| `review.standardsFile` | none | A file of team standards the reviewer grades against |
+| `review.standardsFile` | none | A file, or a list of files, of team standards the reviewer grades against. Example: `["docs/standards.md", "docs/lenses.md"]` |
 | `monitoring.tool` | none | Hint for the monitor: `sentry`, `datadog`, `logs`, or any MCP/CLI name |
 
 ## `apps[]`
@@ -88,7 +88,8 @@ Example: `"risk": { "paths": [{ "name": "ledger", "level": "high", "pattern": "(
 | Variable | Effect |
 |---|---|
 | `SHIPCREW_GATE=ci` | Pre-push skips the gate-marker check (you chose to rely on CI) |
-| `SHIPCREW_SKIP_GUARD=1` | Skips every shipcrew hook for that command |
+| `SHIPCREW_SKIP_GUARD=1` | Skips every shipcrew hook for that command. Works in the session environment or written in front of the command (`SHIPCREW_SKIP_GUARD=1 git push`) |
+| `SHIPCREW_NO_TICKET=1` | In front of `gh pr create`: allows a title without a ticket id when `requireTicketInTitle` is on and you said there is none |
 
 ## Files shipcrew creates
 

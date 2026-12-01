@@ -3,7 +3,7 @@
 # Blocks (1) branch names that break policy and (2) pushes of changes in a configured app without a
 # passing gate for that exact commit (run scripts/gate.sh). Overrides, only on the user's word:
 #   SHIPCREW_GATE=ci        skip the gate marker (you chose to rely on CI)
-#   SHIPCREW_SKIP_GUARD=1   skip everything
+#   SHIPCREW_SKIP_GUARD=1   skip everything (inline works: SHIPCREW_SKIP_GUARD=1 git push ...)
 [ "${SHIPCREW_SKIP_GUARD:-}" = 1 ] && exit 0
 command -v jq >/dev/null 2>&1 || exit 0
 . "${SHIPCREW_ROOT:?shipcrew: SHIPCREW_ROOT is not set in the hook wrapper}/lib.sh"
@@ -22,7 +22,9 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   [ "$NOSUFFIX" = true ] && [[ "$b" =~ -[0-9]+$ ]] && bad=1
   if [ $bad = 1 ]; then
     echo "shipcrew: refusing to push '$b'. Branches are <type>/<kebab-name> with no '-<digit>' suffix." >&2
-    echo "          Push to the PR's head branch: git push origin HEAD:<headRefName>." >&2
+    echo "          Updating a PR? Push to its head branch: git push origin HEAD:<headRefName>." >&2
+    echo "          Deliberate cherry-pick branch (for example for development)? Add policy.exemptBranchPattern" >&2
+    echo "          in .shipcrew/config.json, or, if the user says so, push once with SHIPCREW_SKIP_GUARD=1." >&2
     fail=1; continue
   fi
   [ "${SHIPCREW_GATE:-}" = ci ] && continue
@@ -32,7 +34,9 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     [ -z "$app" ] && continue
     path=$(jq -r '.path' <<<"$app"); name=$(jq -r '.name' <<<"$app")
     grep -q "^$path/" <<<"$changed" || continue
-    if [ ! -f "$common/shipcrew-gate/$local_sha.$name" ]; then
+    if [ -f "$common/shipcrew-gate/$local_sha.$name.noise" ] && [ ! -f "$common/shipcrew-gate/$local_sha.$name" ]; then
+      echo "shipcrew: local gate for '$name' failed only on environment noise (missing modules outside this change). Pushing; CI decides." >&2
+    elif [ ! -f "$common/shipcrew-gate/$local_sha.$name" ]; then
       echo "shipcrew: no passing gate for '$name' at ${local_sha:0:10}. Run: scripts/gate.sh $name" >&2
       echo "          Prerequisites down and the user chose CI? Push with SHIPCREW_GATE=ci." >&2
       fail=1

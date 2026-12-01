@@ -48,7 +48,7 @@ while IFS= read -r app; do
     echo "      Ask the user once: use CI (push with SHIPCREW_GATE=ci) or fix the prerequisite?" >&2
     exit 3
   fi
-  ok=1
+  ok=1; noise=0; nonoise=0
   setup=$(jq -r '.setup // empty' <<<"$app")
   if [ -n "$setup" ]; then
     slog="$common/shipcrew-gate/$sha.$name.setup.log"
@@ -71,6 +71,16 @@ while IFS= read -r app; do
     else
       echo "-- $cname: FAIL, last ${GATE_TAIL:-40} lines (full log: $log)" >&2
       tail -n "${GATE_TAIL:-40}" "$log" >&2; ok=0
+      # Environment noise: only "Cannot find module" type errors, all in files this change did not touch.
+      isnoise=0; errs=$(grep -E 'error TS[0-9]+' "$log" || true)
+      if [ -n "$errs" ]; then
+        isnoise=1
+        while IFS= read -r line; do
+          f=$(sed -E 's/\(.*//; s/:[0-9]+:[0-9]+.*//' <<<"$line")
+          if ! grep -q 'Cannot find module' <<<"$line" || grep -qxF "${f#"$path"/}" <<<"$app_changed"; then isnoise=0; break; fi
+        done <<<"$errs"
+      fi
+      if [ $isnoise = 1 ]; then noise=1; else nonoise=1; fi
     fi
   done < <(jq -c '.checks // [] | .[]' <<<"$app")
   teardown=$(jq -r '.teardown // empty' <<<"$app")
@@ -78,7 +88,11 @@ while IFS= read -r app; do
     tlog="$common/shipcrew-gate/$sha.$name.teardown.log"
     (cd "$path" && bash -c "$teardown") >"$tlog" 2>&1 || echo "gate: teardown failed for '$name' (ignored; log: $tlog)" >&2
   fi
-  if [ $ok = 1 ]; then touch "$common/shipcrew-gate/$sha.$name"; echo "gate: $name PASS"; else echo "gate: $name FAIL" >&2; rc=1; fi
+  if [ $ok = 1 ]; then touch "$common/shipcrew-gate/$sha.$name"; echo "gate: $name PASS"
+  elif [ $noise = 1 ] && [ $nonoise = 0 ]; then
+    touch "$common/shipcrew-gate/$sha.$name.noise"
+    echo "gate: $name ENVIRONMENT NOISE: only missing-module type errors outside the changed files. Not a pass; push is allowed and CI decides." >&2
+  else echo "gate: $name FAIL" >&2; rc=1; fi
 done < <(jq -c '.apps // [] | .[]' "$SHIPCREW_CONFIG")
 [ $ran = 0 ] && echo "gate: no configured app has changes. Nothing to check."
 exit $rc

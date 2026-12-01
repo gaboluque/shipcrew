@@ -46,6 +46,12 @@ Never add Co-Authored-By lines. git commit rules live here.
 EOF")"
 expect "protected path asks" ask "$(edit_in "$T/work/legacy/x.rb")"
 expect "unprotected path allowed" allow "$(edit_in "$T/work/app/x.rb")"
+expect "inline SHIPCREW_SKIP_GUARD=1 skips the guard" allow "$(bash_in 'SHIPCREW_SKIP_GUARD=1 gh pr create --title "add thing" --body hi')"
+grep -q "SHIPCREW_SKIP_GUARD=1" <<<"$(bash_in 'gh pr create --title "add thing" --body hi')" && ok "deny message names the bypass" || bad "deny message names the bypass"
+cp .shipcrew/config.json "$T/config.bak"; jq '.policy.requireTicketInTitle=true' "$T/config.bak" > .shipcrew/config.json
+expect "missing ticket denied when required" deny "$(bash_in 'gh pr create --title "feat: add thing" --body hi')"
+expect "inline SHIPCREW_NO_TICKET=1 allows a title without ticket" allow "$(bash_in 'SHIPCREW_NO_TICKET=1 gh pr create --title "feat: add thing" --body hi')"
+cp "$T/config.bak" .shipcrew/config.json
 cd /tmp && expect "outside a configured repo is a no-op" allow "$(jq -n '{tool_name:"Bash",cwd:"/tmp",tool_input:{command:"git commit -m \"Co-Authored-By: x\""}}' | "$ROOT/hooks/guard.sh")"
 cd "$T/work"
 
@@ -66,6 +72,16 @@ git checkout -qb feat/thing-2; git push -q origin feat/thing-2 2>/dev/null && ba
 git checkout -qb BadName; git push -q origin BadName 2>/dev/null && bad "bad branch name blocked" || ok "bad branch name blocked"
 git checkout -q feat/thing; echo c > app/c.txt; git add -A; git commit -qm "feat: c"
 SHIPCREW_GATE=ci git push -q origin feat/thing 2>/dev/null && ok "SHIPCREW_GATE=ci override works" || bad "SHIPCREW_GATE=ci override works"
+
+# gate: missing-module type errors outside the change are environment noise, not a hard block
+cp .shipcrew/config.json "$T/config.bak"
+jq '.apps=[{"name":"noisy","path":"app","checks":[{"name":"tsc","run":"echo \"src/other.ts(1,1): error TS2307: Cannot find module x\"; exit 1"}]}]' "$T/config.bak" > .shipcrew/config.json
+echo n > app/n.txt; git add -A; git commit -qm "feat: n"
+"$ROOT/scripts/gate.sh" noisy >/dev/null 2>&1; [ $? = 0 ] && ok "gate: env noise does not fail the gate" || bad "gate: env noise does not fail the gate"
+git push -q origin feat/thing 2>/dev/null && ok "push allowed on env noise" || bad "push allowed on env noise"
+jq '.apps[0].checks[0].run="echo \"app/n.txt(1,1): error TS2307: Cannot find module x\"; exit 1"' .shipcrew/config.json > "$T/c2.json"; cp "$T/c2.json" .shipcrew/config.json; git add -A; git commit -qm "chore: c2"
+"$ROOT/scripts/gate.sh" noisy >/dev/null 2>&1; [ $? = 1 ] && ok "gate: error in a changed file still fails" || bad "gate: error in a changed file still fails"
+cp "$T/config.bak" .shipcrew/config.json; git add -A; git commit -qm "chore: restore config"
 
 # ---- preflight, spawn, redproof, report-facts, usage, fetch-threads ----
 mkdir -p "$T/bin"

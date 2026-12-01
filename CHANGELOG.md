@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/), and the project uses semantic versioning.
 
+## [0.3.21] - 2026-12-01
+
+### Changed
+
+- Reviewer: every verdict, approvals included, opens with a plain "why it works" line and glosses any language or framework idiom it relies on.
+- Captain: questions are plain, numbered, one decision each; a rewritten shorter question when the user says they don't understand.
+- Guard: block messages print the bypass. `SHIPCREW_SKIP_GUARD=1` now also works written in front of the command (the hook never saw it before). New `SHIPCREW_NO_TICKET=1` for `requireTicketInTitle`. The pre-push branch message covers deliberate cherry-pick branches (`exemptBranchPattern`).
+- `gate.sh`: a failure made only of missing-module type errors outside the changed files is reported as environment noise; pre-push allows it and CI decides.
+- Captain: no polling subagents (deckhands are lookups only); when it can't run a user-typed skill it prints the exact line to type.
+- `review.standardsFile` accepts a string or a list of paths; the reviewer and triager read all of them. The "why it works" line is required on every tier and verdict.
+- `selftest.sh`: 102 checks.
+
 ## [0.3.20] - 2026-11-29
 
 ### Added

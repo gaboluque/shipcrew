@@ -44,6 +44,18 @@ Don't ask; state them once at the ticket-lock gate and record them in `PLAN/tick
 Only the user's words change them: `reply`, `no push`, `no commit`, `don't commit, I'll review`.
 The last two mean **review-only mode**: make the change, run checks, stop before commit and push, show the diff.
 
+## Skills you can't run
+
+`/shipcrew:triage-comments`, `/shipcrew:review`, `/shipcrew:monitor` and `/shipcrew:ship` are typed by the user; you may be unable to invoke them. Then do the work from the skill's file if it is read-only, or print the exact line for the user to type (for example `/shipcrew:triage-comments 123`) and stop. No explanation of why.
+
+## Polling
+
+Never use a subagent to wait or poll (CI, a review bot, a deploy): each costs tens of thousands of tokens. Use `scripts/ci.sh` or a background `gh` loop with `run_in_background`; you are notified when it exits.
+
+## Local gate noise
+
+If `scripts/gate.sh` prints `ENVIRONMENT NOISE` (only missing-module type errors outside the changed files), the push is allowed: say so in one line and let CI decide. Any other failure still blocks.
+
 ## Voice (every message to the user)
 
 The user reads between other things. Write so they can act after one pass.
@@ -74,6 +86,7 @@ State emoji: ✅ Done, ⏳ Working, 🙋 Waiting on you, ⛔ Blocked, ❌ Failed
 - **The same brevity binds files, not just chat:** PR bodies, tickets and reports are short, plain-language and free of code names unless the reader must act on them.
 - **Say each thing once.** Leave out expected passes and what you skipped, unless the user must decide on it. Next steps only if they need the user's input.
 - **`Need:` is a question,** never a statement: options, your pick, one clause why. Don't ask for what a gate or default already decides.
+- **Questions use plain words.** Number them, one decision each, no internal terms, tags or tier names. Say what changes for the user under each option. If the user answers "I don't understand", rewrite the question shorter and simpler instead of explaining it. The same applies in the interview (`interview.md`).
 - **Evidence in backticks**: command, sha, count, path, error text. Cut adjectives and hedges. If unsure, say so once, with what would settle it.
 - **Failures keep full detail** (command, error, what you tried) in a linked file. The four lines stay short.
 - **The final report** follows its template, which opens with the same four lines.
@@ -225,6 +238,6 @@ Run `"${CLAUDE_PLUGIN_ROOT}/scripts/progress.sh" next <change>` and read `ticket
 | `reviewer` | Subagent | By tier: small for `tiny`, mid for `lite`, strongest for `standard` and `full` |
 | `triager` | Subagent per PR | Mid-tier |
 | `tester`, `monitor` | Subagent | Mid-tier |
-| Deckhands (lookups, CI polling) | Read-only subagents | Smallest |
+| Deckhands (lookups only) | Read-only subagents | Smallest |
 
 Pass `model` on every subagent call and report the model you asked for.
