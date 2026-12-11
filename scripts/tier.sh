@@ -6,11 +6,12 @@
 # without tests, tests removed, several apps touched, files that keep getting fixed, plus size.
 # A `high` signal forces the `full` tier. Otherwise the score sets a floor: 2 lite, 4 standard, 6 full;
 # the tier is the larger of that floor and the size tier (tiny < 40, lite < 200, standard < 600, full above).
-# Output (JSON): {tier, risk, size:{lines,files,tier,limitExceeded}, score, signals:[{name,level,points,evidence}], base}
+# Output (JSON): {tier, reviewerModel, risk, size:{lines,files,tier,limitExceeded}, score, signals:[{name,level,points,evidence}], base}
 # `risk` is high with any high signal, medium with any medium signal or a score of 2 or more, else low.
 # Config (.shipcrew/config.json, all optional): risk.paths and risk.content (lists of {name, level, pattern}, added to
 # the defaults), risk.sensitive (regex that replaces the default sensitive-name list), risk.noDefaults (true drops the
-# built-in path and content rules), size.exclude, size.maxLines, size.maxFiles.
+# built-in path and content rules), models.reviewer ({tiny,lite,standard,full: model name} overrides reviewerModel;
+# defaults haiku, sonnet, opus, opus), size.exclude, size.maxLines, size.maxFiles.
 set -u
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P); . "$ROOT/hooks/lib.sh"
 command -v jq >/dev/null 2>&1 || { echo "tier: jq is required." >&2; exit 2; }
@@ -115,14 +116,17 @@ done < <(head -25 "$T/prod")
 
 # Size tier and the final answer.
 st=tiny; [ "$lines" -ge 40 ] && st=lite; [ "$lines" -ge 200 ] && st=standard; [ "$lines" -ge 600 ] && st=full
-jq -s --arg st "$st" --argjson lines "$lines" --argjson files "$files" --argjson maxl "$maxl" --argjson maxf "$maxf" --arg base "$base" '
+mt=$(jq -c '.models.reviewer // {}' "$SHIPCREW_CONFIG" 2>/dev/null); [ -n "$mt" ] || mt='{}'
+jq -s --argjson mt "$mt" --arg st "$st" --argjson lines "$lines" --argjson files "$files" --argjson maxl "$maxl" --argjson maxf "$maxf" --arg base "$base" '
   def rank: {tiny:0,lite:1,standard:2,full:3}[.];
   def name: ["tiny","lite","standard","full"][.];
   (map(.points) | add // 0) as $score
   | (any(.[]; .level == "high")) as $high
   | (if $score >= 6 then "full" elif $score >= 4 then "standard" elif $score >= 2 then "lite" else "tiny" end) as $floor
   | ([ ($st|rank), ($floor|rank), (if $high then 3 else 0 end) ] | max | name) as $tier
+  | ({tiny:"haiku",lite:"sonnet",standard:"opus",full:"opus"} + $mt)[$tier] as $model
   | { tier: $tier,
+      reviewerModel: $model,
       risk: (if $high then "high" elif (any(.[]; .level == "medium") or $score >= 2) then "medium" else "low" end),
       size: { lines: $lines, files: $files, tier: $st, limitExceeded: ($lines > $maxl or $files > $maxf) },
       score: $score,

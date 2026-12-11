@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/), and the project uses semantic versioning.
 
+## [0.3.25] - 2026-12-11
+
+### Added
+
+- `scripts/lessons.sh <role>`: prints only the active lessons for a role, shared ones first, so agents no longer read whole lesson files and skip the enforced ones.
+- `reviewerModel` in `scripts/tier.sh` output (haiku, sonnet, opus, opus by tier), overridable with `models.reviewer` in config.
+- Prompt-size budgets in `scripts/selftest.sh` for the ship, review, brief and agent files.
+
+### Changed
+
+- `skills/ship/SKILL.md` is about 24% smaller: examples, optional phases (prototypes, bot rounds, staging, monitor) and fix/resume moved to linked files read only when needed.
+- `skills/review/SKILL.md` keeps the passes; lenses, scale and operability questions and the mutation check moved to `lenses.md`, read for `standard` and `full` only. Duplicated operability text removed; lens subagents only on `full`.
+- Agents and the worker brief call `lessons.sh`; the repeated Voice paragraphs now live once in the worker brief.
+
 ## [0.3.24] - 2026-12-11
 
 ### Added

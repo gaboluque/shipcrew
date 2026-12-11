@@ -6,7 +6,7 @@ The spec holds only what is specific to the task. `PLAN` and `WT` (the worktree)
 ## Before you start
 
 1. Read your agent file's rules, then `PLAN/ticket.md` in full. It is the only ticket. Never call the tracker.
-2. Read `lessons/<your role>.md` and `lessons/shared.md`, apply every `active` rule. Skip entries marked `promoted`, `retired` or `enforced` (a hook blocks those).
+2. Run `"${CLAUDE_PLUGIN_ROOT}/scripts/lessons.sh" <your role>` and apply every rule it prints (it lists only `active` lessons, shared ones included). Don't open the lessons files.
 3. Read `.shipcrew/config.json` for your app's path and checks.
 
 ## Where you work
@@ -39,3 +39,5 @@ Never put personal or regulated data in code, tests, fixtures, logs, reports or 
 ## Report
 
 Write `PLAN/reports/<task>.md`, at most about 60 lines: result (green or red, one line), files changed, each command run with pass or fail (paste only failing output, trimmed), decisions taken, open blockers, lessons logged, and what the spec asks for. Then finish with `succeeded` or `failed`, the report path, and any open questions prefixed `Question:`.
+
+**Voice.** Your report is read by the captain, then the user: lead with the result, say each thing once, evidence in backticks, no recap of the task. Rules: "Voice" in `skills/ship/SKILL.md`.

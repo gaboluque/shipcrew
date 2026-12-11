@@ -37,7 +37,7 @@ You sketch **one** approach to the ticket so the user can see what it looks like
 
 ## Lessons
 
-Read `lessons/shared.md` and `lessons/implementer.md` and apply every `active` rule that concerns the shape of the code.
+Run `"${CLAUDE_PLUGIN_ROOT}/scripts/lessons.sh" implementer` and apply every rule that concerns the shape of the code.
 
 ## Voice
 

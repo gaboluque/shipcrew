@@ -252,6 +252,12 @@ seq 1 250 > app/big2.txt; echo t > app/test/big2_test.txt; git add app app/test;
 out=$("$ROOT/scripts/tier.sh" --delta HEAD~1); { [ "$(jf "$out" .tier)" = standard ] && [ "$(jf "$out" .size.tier)" = standard ] && [ "$(jf "$out" .size.limitExceeded)" = false ]; } && ok "tier: size alone still sets the tier" || bad "tier: size alone still sets the tier ($out)"
 seq 1 700 > app/big3.txt; echo t > app/test/big3_test.txt; git add app app/test; git commit -qm "feat: 700 lines"
 out=$("$ROOT/scripts/tier.sh" --delta HEAD~1); { [ "$(jf "$out" .tier)" = full ] && [ "$(jf "$out" .size.limitExceeded)" = true ]; } && ok "tier: an oversized diff is full and flagged" || bad "tier: an oversized diff is full and flagged ($out)"
+# reviewerModel follows the tier, and config can override it
+out=$("$ROOT/scripts/tier.sh" --delta HEAD~1); { [ "$(jf "$out" .tier)" = full ] && [ "$(jf "$out" .reviewerModel)" = opus ]; } && ok "tier: reviewerModel defaults by tier" || bad "tier: reviewerModel defaults by tier ($out)"
+cp .shipcrew/config.json "$T/cfg.models.bak"; jq '.models={reviewer:{full:"sonnet"}}' "$T/cfg.models.bak" > .shipcrew/config.json
+out=$("$ROOT/scripts/tier.sh" --delta HEAD~1); [ "$(jf "$out" .reviewerModel)" = sonnet ] && ok "tier: models.reviewer overrides the default" || bad "tier: models.reviewer overrides the default ($out)"
+cp "$T/cfg.models.bak" .shipcrew/config.json
+
 "$ROOT/scripts/tier.sh" --delta deadbeef >/dev/null 2>&1; [ $? = 2 ] && ok "tier rejects an unknown commit" || bad "tier rejects an unknown commit"
 cd "$T/work"
 
@@ -303,5 +309,15 @@ out=$("$ROOT/scripts/resolve-threads.sh" 9 T1 T2 T3 T4 FAIL1 T9); rc=$?
 out=$("$ROOT/scripts/resolve-threads.sh" 9 T1 --dry-run); rc=$?
 { [ $rc = 0 ] && [ "$(jf "$out" .dryRun)" = true ] && [ "$(jf "$out" '.resolved|join(",")')" = T1 ]; } && ok "resolve-threads --dry-run checks without resolving" || bad "resolve-threads --dry-run checks without resolving ($out)"
 "$ROOT/scripts/resolve-threads.sh" 9 >/dev/null 2>&1; [ $? = 2 ] && ok "resolve-threads needs thread ids" || bad "resolve-threads needs thread ids"
+
+# lessons.sh prints only active lessons, shared first, and skips enforced ones
+out=$("$ROOT/scripts/lessons.sh" implementer)
+{ grep -q 'L-shared-005' <<<"$out" && ! grep -q 'L-shared-001' <<<"$out" && ! grep -q 'Mistake:' <<<"$out"; } && ok "lessons.sh lists active lessons only" || bad "lessons.sh lists active lessons only"
+"$ROOT/scripts/lessons.sh" >/dev/null 2>&1; [ $? = 2 ] && ok "lessons.sh needs a role" || bad "lessons.sh needs a role"
+
+# prompt budget: text the captain and every subagent load must not creep back up (bytes)
+budget() { local f=$1 max=$2 n; n=$(wc -c < "$ROOT/$f" | tr -d ' '); [ "$n" -le "$max" ] && ok "prompt budget: $f ($n <= $max)" || bad "prompt budget: $f is $n bytes, over $max; move rarely-needed text to a linked file"; }
+budget skills/ship/SKILL.md 17500; budget skills/review/SKILL.md 6000; budget skills/review/lenses.md 4500
+budget skills/ship/worker-brief.md 3800; budget agents/reviewer.md 4200; budget agents/implementer.md 3200
 
 echo; echo "$pass passed, $failn failed"; [ $failn = 0 ]

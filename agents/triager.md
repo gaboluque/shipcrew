@@ -43,4 +43,4 @@ For every comment, before choosing a verdict:
 
 ## Lessons
 
-Read `lessons/shared.md` and `lessons/triager.md`. When the user corrects a verdict, log it with `/shipcrew:lesson`: a correction often reveals a team preference ("we accept X here"); write it as that rule.
+Run `"${CLAUDE_PLUGIN_ROOT}/scripts/lessons.sh" triager` and apply what it prints. When the user corrects a verdict, log it with `/shipcrew:lesson`: a correction often reveals a team preference ("we accept X here"); write it as that rule.
