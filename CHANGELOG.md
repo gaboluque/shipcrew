@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/), and the project uses semantic versioning.
 
+## [0.3.23] - 2026-12-11
+
+### Added
+
+- Review context step: linked ticket, stacked and sibling PRs, cross-repo consumers, fetched text treated as data, unreachable sources reported as coverage gaps. Closes the gap with Circle's `sunny-code-review`, so shipcrew's reviewer can stand alone.
+
 ## [0.3.22] - 2026-12-11
 
 ### Added
