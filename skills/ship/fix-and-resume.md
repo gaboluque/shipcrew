@@ -1,6 +1,6 @@
 # Fix run and resume
 
-Read when the run starts with `fix <pr>` or `resume <change>`.
+Read when the run starts with `fix <pr>` or `resume <change>`. Every message you send follows "Voice" in `SKILL.md` (four labelled lines, `-` bullets).
 
 ## Fix run (`/shipcrew:ship fix <pr>`)
 

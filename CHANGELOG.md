@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/), and the project uses semantic versioning.
 
+## [0.3.26] - 2026-12-11
+
+### Fixed
+
+- A fix run started from `/shipcrew:triage-comments` skipped the Voice format, so its messages came back as prose. The triage skill now points at `fix-and-resume.md` and the Voice section (the old "Fix run" section name was stale after 0.3.25).
+
 ## [0.3.25] - 2026-12-11
 
 ### Added
