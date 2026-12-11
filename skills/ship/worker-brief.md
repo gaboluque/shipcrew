@@ -26,6 +26,10 @@ A test that never failed proves nothing. For every new or changed test, show it 
 
 When the ticket's Monitoring table lists points, add them: failure paths only (an external call that failed, an unexpected state, retries exhausted, a payment or order step that didn't complete). Each capture carries the feature tag, a stable fingerprint per reason, and **ids only** (no personal or regulated data, no whole objects). One test per point that fails without the capture. Don't double-report an exception your framework already reports.
 
+## Success signals
+
+If the ticket's Success table names an event or metric this change must emit (so the number can be read after release), add it with a test, under the same rules as monitoring points: ids and counts only.
+
 ## Sensitive data
 
 Never put personal or regulated data in code, tests, fixtures, logs, reports or PR text. Use synthetic values. Queries you suggest return counts, aggregates or ids only.

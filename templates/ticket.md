@@ -11,6 +11,23 @@
 ## Context
 <Why this matters, who is affected, 2 to 5 lines. Plain language: what is going on and what needs to happen. No class or method names.>
 
+## Success and safety
+Settled in the interview before any design. `/shipcrew:monitor` reads it after release.
+
+**Success** (what "it worked" means once it is live)
+
+| Signal | Baseline today | Target | Where we read it | When |
+|---|---|---|---|---|
+| <one measurable user or business outcome> | <number, or "none: add it"> | <number> | <analytics event, query returning counts, dashboard> | <window after deploy> |
+
+Or: `No measurable signal: <why, and what we look at instead>`.
+
+**Safety** (what must not get worse, and how we limit the damage)
+- Guardrails: <metrics or behaviors that must not move (error rate, latency, cost, support volume)>, each with the limit that means "bad".
+- Exposed: <who is affected, what data is touched, sensitive data yes or no>
+- Rollout: <all at once | behind flag `<name>`, default off | gradual: steps and who watches>
+- Kill switch and owner: <how it is turned off, who decides>. The how lives in Rollback.
+
 ## Acceptance criteria
 1. <observable, testable>
 2. <...>

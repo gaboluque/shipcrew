@@ -124,7 +124,7 @@ Everything between G1 and G2 runs without the user.
 
 ### 1. Interview (you, in the main session)
 
-Follow [interview.md](interview.md). Start from `ticket-source.md`, answer what the code can answer yourself (a read-only subagent can search), then ask the user the rest, one question at a time, with a recommendation. Cap: 15 questions plus the design interview.
+Follow [interview.md](interview.md). Start from `ticket-source.md`, answer what the code can answer yourself (a read-only subagent can search), then ask the user the rest, one question at a time, with a recommendation. Settle **success and safety** (what "worked" means once live, what must not get worse) before any design question. Cap: 15 questions plus the design interview.
 
 ### 1b. Prototype the approaches (optional)
 
@@ -132,7 +132,7 @@ Complex or open-ended tickets only (several plausible designs, a new boundary, a
 
 ### 2. Lock the ticket → G1
 
-Write `PLAN/ticket.md` from `${CLAUDE_PLUGIN_ROOT}/templates/ticket.md`: source, stakeholder summary, context, ACs, out of scope, approach (simplest design, chosen and rejected options, trade-offs, security/reliability/cost), test strategy (with failure scenarios), interfaces, UI design (if any), routing (which implementer owns what), monitoring points, **rollback and recovery**, ship defaults. Re-run the size check. The user says `go` or asks for edits.
+Write `PLAN/ticket.md` from `${CLAUDE_PLUGIN_ROOT}/templates/ticket.md`: source, stakeholder summary, context, success and safety (the signals with baseline and target, the guardrails, rollout), ACs, out of scope, approach (simplest design, chosen and rejected options, trade-offs, security/reliability/cost), test strategy (with failure scenarios), interfaces, UI design (if any), routing (which implementer owns what), monitoring points, **rollback and recovery**, ship defaults. Re-run the size check. The user says `go` or asks for edits.
 
 ### 3. Build (implementer subagents)
 
@@ -166,6 +166,7 @@ Lead with the **risk tier** and **evidence**, then the rest:
 - PR URL, branch, head SHA, ticket id
 - **Risk tier:** the `risk` that `scripts/tier.sh` returns for the whole diff (`high` with any critical-path, risky-line or sensitive-data signal; `medium` for contracts, routes, jobs, dependencies, config or a score of 2+; `low` otherwise). One line why, from its top `signals`. Raise it with a reason if you know better; never lower it.
 - **Evidence:** run `"${CLAUDE_PLUGIN_ROOT}/scripts/report-facts.sh" <change>` and copy its Evidence and Crew log blocks (gate marker for the head commit, red-proof counts, size against the limit, one row per report, tokens). Add CI results, UI screenshots when UI changed, and the reviewer's mutation spot-check result yourself.
+- **Success and safety:** the ticket's signals with targets and where they are read, the guardrails, the rollout
 - **Rollback:** the ticket's rollback line (revert, flag, or why not reversible)
 - Crew log: one line per task (owner, outcome, retries, model, report path, tokens). `report-facts.sh` gives the result, report path and token rows; add owner, retries and model from your own notes
 - Decisions taken, sensitive-data checks, open review threads, coverage gaps

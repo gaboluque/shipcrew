@@ -12,13 +12,14 @@ argument-hint: "<change> [<window, e.g. 24h>]"
 
 Dispatch the `monitor` agent (`${CLAUDE_PLUGIN_ROOT}/agents/monitor.md`) or do it yourself. Read-only: never fix, roll back or change alerts.
 
-1. Read `.shipcrew/plans/<change>/ticket.md`: the **Monitoring** table (feature tag, reasons, levels) and the **Rollback** section.
+1. Read `.shipcrew/plans/<change>/ticket.md`: the **Success and safety** section (signals, baseline, targets, guardrails), the **Monitoring** table (feature tag, reasons, levels) and the **Rollback** section.
 2. Find the release or deploy that contains the PR's merge commit, and its time. If it isn't deployed yet, verdict `too early` with the time to retry.
 3. Query the project's error tracker with whatever is available (`monitoring.tool` in the config: an MCP server, a CLI, or logs). For the window since the deploy:
    - events carrying the feature tag, grouped by reason, against the table;
    - new issues in the release, and regressions of existing ones in the touched files;
    - error-rate or latency change on the touched endpoints compared to the same window before the deploy.
-4. **Verdict:**
+   - each **guardrail** and **success signal** from the ticket, read where it says, over its window, against baseline and target (aggregates only).
+4. **Verdict** (a guardrail past its limit counts as `bad`; success is reported on its own line as `on track`, `missed` or `too early`, and never changes a `healthy` verdict):
    - `healthy`: no feature events beyond what the table expects, no new issues attributable to the release.
    - `watch`: low-volume feature events or a small regression; recheck later.
    - `bad`: sustained feature events, a new high-volume issue, or an error-rate jump.

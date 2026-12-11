@@ -22,6 +22,9 @@ Omit any of these three blocks that has nothing to say; never write "Nothing" or
 - Mutation spot-check: <n caught, n survived, or skipped for tier>
 - Size: <lines changed, files> against the limit (<ok | split decided>)
 
+## Success and safety
+<signals with target and where read · guardrails · rollout>
+
 ## Rollback
 <one line from the ticket>
 

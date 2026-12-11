@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/), and the project uses semantic versioning.
 
+## [0.3.27] - 2026-12-11
+
+### Added
+
+- **Success and safety** is defined before any design. The interview settles what "worked" means after release (measurable signals with baseline, target, where read and when) and what must not get worse (guardrails, exposure, rollout, kill switch). It is a new section in `ticket.md`, shown at G1 and in the final report.
+- The reviewer checks that each success signal and guardrail can be read after release; the implementer adds the events the ticket names; `/shipcrew:monitor` reads the signals and guardrails and reports success as `on track`, `missed` or `too early`.
+
 ## [0.3.26] - 2026-12-11
 
 ### Fixed
