@@ -187,7 +187,7 @@ Tell the user the worktree can be removed after merge (you never remove it). The
 | `prototyper` | Subagent per option, parallel | Mid-tier |
 | `reviewer` | Subagent | `reviewerModel` from `tier.sh` (haiku, sonnet, opus, opus by tier) |
 | `triager` | Subagent per PR | Mid-tier |
-| `tester`, `monitor` | Subagent | Mid-tier |
+| `scout`, `tester`, `monitor` | Subagent | Mid-tier |
 | Deckhands (lookups, log tails) | Read-only subagents | `haiku` |
 
 Pass `model` on every subagent call and report the model you asked for.

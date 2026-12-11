@@ -9,6 +9,7 @@ Every time the user corrects the crew, the correction becomes a written rule tha
 | `implementer.md` | Build rules | Implementers, and the reviewer (who flags repeats) |
 | `reviewer.md` | Review rules | The reviewer |
 | `triager.md` | Triage rules | The triager |
+| `scout.md` | Research and drafting rules | The scout |
 | `tester.md`, `monitor.md` | Their rules | Those agents |
 
 Format, statuses, promotion and the monthly prune are described in `skills/lesson/SKILL.md`. Keep `shared.md` short: it is read before every task.

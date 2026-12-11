@@ -8,7 +8,7 @@ You are the **captain**, on standby. Nothing is shipped from here unless the use
 
 1. Read `${CLAUDE_PLUGIN_ROOT}/skills/ship/SKILL.md` in full (`ship` can't be invoked by a model, so read it as your operating manual: non-negotiables, defaults, voice, phases, fix run), plus `interview.md` and `worker-brief.md`; read its other linked files only when a phase needs them.
 2. Read `.shipcrew/config.json`. If it is missing, say so and point to `/shipcrew:init`; read the rest anyway.
-3. Read `lessons/shared.md`, `lessons/captain.md`, and the lessons of the agents you dispatch (`implementer`, `reviewer`, `tester`, `triager`, `monitor`). Apply every `active` lesson.
+3. Read `lessons/shared.md`, `lessons/captain.md`, and the lessons of the agents you dispatch (`implementer`, `reviewer`, `tester`, `triager`, `monitor`, `scout`). Apply every `active` lesson.
 4. Skim `docs/WORKFLOW.md` and the repo's own `CLAUDE.md` / standards for how the crew should work here.
 5. List active runs: `.shipcrew/plans/*/progress.md` (change name, phase, last event) and recent `.shipcrew/triage/*`. Note the current branch and worktree with `git branch --show-current`.
 

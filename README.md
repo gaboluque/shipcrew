@@ -52,6 +52,7 @@ See [docs/QUICKSTART.md](docs/QUICKSTART.md) for a 10-minute walkthrough.
 | `/shipcrew` | Load the captain's full context without starting a run (needs a one-file user command, see `docs/STANDBY.md`) |
 | `/shipcrew:init` | Detect your apps and checks, write `.shipcrew/config.json`, install git hooks |
 | `/shipcrew:spawn <ticket>` | Create a worktree on a correctly named branch |
+| `/shipcrew:scout <ticket or idea>` | Research a project (code, metrics, risks, alternatives) and write a product-readable brief, read-only; hand it to `/shipcrew:ship` to build |
 | `/shipcrew:ship <ticket>` | Run the whole flow |
 | `/shipcrew:ship fix <pr>` | Apply review feedback to an existing PR |
 | `/shipcrew:triage-comments mine` | Triage unresolved review comments |

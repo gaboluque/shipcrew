@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/), and the project uses semantic versioning.
 
+## [0.3.28] - 2026-12-11
+
+### Added
+
+- **`scout`** agent and `/shipcrew:scout`: a read-only researcher that studies the code, reads baselines for the metrics to track, weighs risks (users, business, delivery) and alternatives, checks third-party docs, and writes a plain-language project brief for the product team (`templates/scout-brief.md`): what and why, success metrics, guardrails, risks, options with a recommendation, scope, size and decisions needed. It reads as one document with no appendices: technical pointers appear in brackets only where a decision depends on them. Briefs are saved to `.shipcrew/scouting/`.
+- `/shipcrew:ship <brief path>` starts from a scout brief and asks only its open questions; the captain can also dispatch a scout during the interview for a big or unfamiliar area.
+- `lessons/scout.md` and the `scout` role in `lessons.sh`.
+
 ## [0.3.27] - 2026-12-11
 
 ### Added

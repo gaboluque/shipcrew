@@ -10,7 +10,7 @@ argument-hint: "[<role>] <what went wrong and the rule> | prune"
 
 # Lesson
 
-Lessons live in `.shipcrew/lessons/` (seeded from the plugin's `lessons/`): `shared.md` for every role, and one file per role (`captain`, `implementer`, `reviewer`, `triager`, `tester`, `monitor`).
+Lessons live in `.shipcrew/lessons/` (seeded from the plugin's `lessons/`): `shared.md` for every role, and one file per role (`captain`, `implementer`, `reviewer`, `triager`, `tester`, `monitor`, `scout`).
 
 ## When to record
 

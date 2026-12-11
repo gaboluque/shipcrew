@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shipcrew lessons: print only the ACTIVE lessons for a role, compactly (title, rule, when it applies).
-# Usage: lessons.sh <role> [<role>...]     Roles: shared, captain, implementer, reviewer, tester, triager, monitor.
+# Usage: lessons.sh <role> [<role>...]     Roles: shared, captain, implementer, reviewer, tester, triager, monitor, scout.
 # `shared` is always included. Enforced, promoted and retired entries are skipped (hooks enforce them),
 # so agents read a few lines instead of whole files. Missing lesson files are ignored.
 set -u
