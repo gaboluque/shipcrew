@@ -23,6 +23,7 @@
 | `worktree` | `{ "mode": "git", "root": "../<repo>-worktrees" }` | How `/shipcrew:spawn` creates workspaces |
 | `review.botRounds` | `0` | Rounds of automated PR-bot review to triage and fix after the PR opens |
 | `review.standardsFile` | none | A file, or a list of files, of team standards the reviewer grades against. Example: `["docs/standards.md", "docs/lenses.md"]` |
+| `review.improve` | derived | Used by `/shipcrew:improve-reviewer`: `repo` (`owner/name`), `reviewers` (GitHub logins), `count` (PRs each, default 50), `skipPaths`, `dir` (default `.shipcrew/review`, where the project's own review files, reports and data live) |
 | `monitoring.tool` | none | Hint for the monitor: `sentry`, `datadog`, `logs`, or any MCP/CLI name |
 
 ## `apps[]`

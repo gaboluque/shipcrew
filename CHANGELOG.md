@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/), and the project uses semantic versioning.
 
+## [0.3.24] - 2026-12-11
+
+### Added
+
+- `/shipcrew:improve-reviewer`: mines teammates' real PR reviews into reports and merges the checks the team enforces into the project's own `.shipcrew/review/` files. Repo, reviewers, skipped paths and target folder come from `review.improve` in the project config, so the plugin carries no project-specific content. Ships `scripts/fetch-reviews.py` (any GitHub repo).
+
 ## [0.3.23] - 2026-12-11
 
 ### Added
