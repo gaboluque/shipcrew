@@ -3,6 +3,8 @@
 # Blocks (1) branch names that break policy and (2) pushes of changes in a configured app without a
 # passing gate for that exact commit (run scripts/gate.sh). Overrides, only on the user's word:
 #   SHIPCREW_GATE=ci        skip the gate marker (you chose to rely on CI)
+#   Hold: if <git-common-dir>/shipcrew-hold-push exists (the captain writes it when the user says "no push
+#   until I review"), every push is refused until the user says to push and the file is removed.
 #   SHIPCREW_SKIP_GUARD=1   skip everything (inline works: SHIPCREW_SKIP_GUARD=1 git push ...)
 [ "${SHIPCREW_SKIP_GUARD:-}" = 1 ] && exit 0
 command -v jq >/dev/null 2>&1 || exit 0
@@ -12,6 +14,11 @@ BRANCH_RE=$(shipcrew_branch_re); NOSUFFIX=$(cfg '.policy.forbidNumericSuffix' tr
 BASE=$(cfg '.baseBranch' main)
 zero='0000000000000000000000000000000000000000'
 common=$(git rev-parse --git-common-dir); fail=0
+if [ -f "$common/shipcrew-hold-push" ]; then
+  echo "shipcrew: push held. The user said not to push until they review. Report what is ready and wait." >&2
+  echo "          When the user says push: rm \"$common/shipcrew-hold-push\", then push." >&2
+  exit 1
+fi
 while read -r local_ref local_sha remote_ref remote_sha; do
   [ "$local_sha" = "$zero" ] && continue
   [[ "$remote_ref" == refs/heads/* ]] || continue

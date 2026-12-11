@@ -57,7 +57,20 @@ Bash)
     grep -qiE 'generated with \[?claude' <<<"$text" && decide deny "policy.forbidAttribution: no 'Generated with Claude' line in commits or PR bodies. Remove it and retry."
   fi
 
+  if [[ "$head_cmd" =~ (^|[;&|[:space:]])git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+push([[:space:]]|$) ]]; then
+    hold="$(git rev-parse --git-common-dir 2>/dev/null)/shipcrew-hold-push"
+    [ -f "$hold" ] && decide deny "Push held: the user said not to push until they review. Report what is ready and wait. When the user says push, remove $hold and push."
+  fi
+
   if [ $is_pr = 1 ]; then
+    maxl=$(cfg '.policy.maxPrBodyLines' 0)
+    if [ "$maxl" -gt 0 ] 2>/dev/null; then
+      body=$(sed -nE "s/.*--body[ =]+\"([^\"]+)\".*/\1/p" <<<"$cmd" | head -1)
+      bfile=$(grep -oE '(--body-file|-F)[ =]+[^ ]+' <<<"$head_cmd" | head -1 | sed -E 's/^(--body-file|-F)[ =]+//; s/["'\'']//g')
+      [ -z "$body" ] && [ -n "$bfile" ] && [ -r "$bfile" ] && body=$(cat "$bfile")
+      n=$(grep -cve '^[[:space:]]*$' <<<"$body")
+      [ -n "$body" ] && [ "$n" -gt "$maxl" ] && decide deny "PR body is $n lines; policy.maxPrBodyLines is $maxl. The user wants PR bodies short, plain and human: cut it down and retry."
+    fi
     title=$(sed -nE "s/.*--title[ =]+\"([^\"]+)\".*/\1/p; s/.*--title[ =]+'([^']+)'.*/\1/p" <<<"$head_cmd" | head -1)
     if [ -n "$title" ]; then
       [[ "$title" =~ ^($TYPES)(\([A-Za-z0-9._/-]+\))?!?:\  ]] || decide deny "PR title must start with '<type>: ' where type is one of: ${TYPES//|/, }. Got: $title"

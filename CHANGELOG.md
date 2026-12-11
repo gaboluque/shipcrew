@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/), and the project uses semantic versioning.
 
+## [0.3.22] - 2026-12-11
+
+### Added
+
+- Hold push: the captain writes `shipcrew-hold-push` in the git common dir when the user says "no push until I review"; the guard and the pre-push hook refuse every push until it is removed.
+- `policy.maxPrBodyLines` (default off): the guard denies `gh pr create` and `gh pr edit` with a longer body.
+- Reviewers ask five operability questions (recover, troubleshoot, restore, deploy, detect) and report only those a change weakens.
+- Intake interview and ticket: problem before technology, simplest design, trade-offs, security/reliability/running cost, monitoring and recovery, failure scenarios to test, and a plain stakeholder summary.
+
+### Changed
+
+- Captain: propose the PR split before building; explain in plain words when the user doesn't understand.
+- Triager: every question to the user opens with a one-line summary of the comment.
+
 ## [0.3.21] - 2026-12-01
 
 ### Changed

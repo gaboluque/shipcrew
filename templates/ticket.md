@@ -5,6 +5,9 @@
 - Fetched: <date> (raw copy in `PLAN/ticket-source.md`)
 - References (always with URLs): <design, docs, related PRs, error tracker issues>
 
+## Summary for stakeholders
+<2 or 3 plain sentences: the problem, what we're doing, what could go wrong, how we'd know. No jargon.>
+
 ## Context
 <Why this matters, who is affected, 2 to 5 lines. Plain language: what is going on and what needs to happen. No class or method names.>
 
@@ -15,12 +18,15 @@
 ## Out of scope
 - <explicitly not doing>
 
-## Approach (when prototyped)
-- Chosen: <option and why>
-- Rejected: <option: reason>
+## Approach
+- Simplest design that meets the criteria: <it, or why something bigger is needed>
+- Chosen: <option and why> · Rejected: <option: reason>
+- Trade-offs: <what we gain, what we give up, for each important decision>
+- Security, reliability, running cost: <one line each; cost at expected volume and 10x>
 
 ## Test strategy
 - <layer per criterion: unit, request or integration, component, end to end>
+- Failure scenarios tested: <per criterion: dependency down, retry, partial write, bad input, rollback>
 - Dev/staging test plan: <yes | no>
 - Scale check for query-shape changes: <yes | no>
 
@@ -45,6 +51,7 @@ Or: `No monitoring needed: <reason>`.
 ## Rollback
 - Revert path: <revert the PR | turn off flag `<name>` | other>. Is reverting alone safe?
 - Migration or backfill: <none | reversible how | not reversible, and who approves it>. Backfills run in batches and are reviewed by a human before they run.
+- Recovery: <how we restore data and service if it goes wrong, and who does it>
 - Trigger: a `bad` (or persistent `watch`) monitor verdict means this section is executed, and the user decides.
 - Feature flag: <none, with the reason | name, default off>
 

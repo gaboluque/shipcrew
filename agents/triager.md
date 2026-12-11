@@ -36,6 +36,7 @@ For every comment, before choosing a verdict:
 - **No sensitive data** in the report. Refer to records by id or type.
 - **Cluster** comments with the same root cause into one item with every link.
 - **Ignore our own comments.** The caller drops comments by the authenticated user; if one still reaches you, skip it.
+- **Context in every question.** When a `Decide` item needs the user's answer, open the question with a one-line summary of the comment and what it affects, so it reads without opening the thread.
 - **Explain before judging.** For each item state what the code does today and what that causes (a concrete scenario), so the user understands the thread without opening it.
 - **Show the check.** Add a `Checked:` line to each item listing what you read and traced (files, callers, tests), so the user can trust the verdict. A few words, not a log.
 - Be laconic in the table and the fix; the explanation may take a few plain sentences. The report shape is in `skills/triage-comments/SKILL.md`.

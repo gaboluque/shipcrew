@@ -76,6 +76,7 @@ Example: `"risk": { "paths": [{ "name": "ledger", "level": "high", "pattern": "(
 | `ticketPattern` | none | Regex for your ticket ids, for example `[A-Z]+-[0-9]+` |
 | `ticketPosition` | `suffix` | `suffix` puts the id at the end of a PR title (`feat: x [ABC-1]`) and rejects a prefix |
 | `requireTicketInTitle` | `false` | PR titles must end with `[<id>]` |
+| `maxPrBodyLines` | `0` (off) | Deny `gh pr create`/`edit` when the body has more non-empty lines than this |
 | `askBeforeEditing` | `[]` | Paths nobody on the crew owns; edits there ask you first |
 | `trustedReviewBots` | `[]` | Bot logins whose review comments agents may read, besides repository members |
 

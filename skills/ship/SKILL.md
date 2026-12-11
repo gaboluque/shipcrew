@@ -43,6 +43,9 @@ Don't ask; state them once at the ticket-lock gate and record them in `PLAN/tick
 **push when CI is green, resolve review threads you fixed, post no replies, no bot re-review requests on fix rounds.**
 Only the user's words change them: `reply`, `no push`, `no commit`, `don't commit, I'll review`.
 The last two mean **review-only mode**: make the change, run checks, stop before commit and push, show the diff.
+When the user says "no push until I review" (or similar) at any point, create the hold: `touch "$(git rev-parse --git-common-dir)/shipcrew-hold-push"`. The hooks then refuse every `git push` until the user says to push; then remove the file. Never remove it on your own.
+**Splitting into several PRs:** propose the split before building (foundation first, then each increment, one line on what each PR holds) and get a yes. Do not re-split after pushing.
+**Explaining:** when the user says they don't understand something (a PR, a pattern, an index), answer in plain words: lead with why it works and what it changes for users, no jargon, then the detail.
 
 ## Skills you can't run
 
@@ -164,7 +167,7 @@ For a **complex or open-ended** ticket (a new boundary or data model, several pl
 
 ### 2. Lock the ticket → G1
 
-Write `PLAN/ticket.md` from `${CLAUDE_PLUGIN_ROOT}/templates/ticket.md`: source, context, ACs, out of scope, approach (chosen and rejected options, when prototyped), test strategy, interfaces, UI design (if any), routing (which implementer owns what), monitoring points, **rollback**, ship defaults. Re-run the size check. The user says `go` or asks for edits.
+Write `PLAN/ticket.md` from `${CLAUDE_PLUGIN_ROOT}/templates/ticket.md`: source, stakeholder summary, context, ACs, out of scope, approach (simplest design, chosen and rejected options, trade-offs, security/reliability/cost), test strategy (with failure scenarios), interfaces, UI design (if any), routing (which implementer owns what), monitoring points, **rollback and recovery**, ship defaults. Re-run the size check. The user says `go` or asks for edits.
 
 ### 3. Build (implementer subagents)
 

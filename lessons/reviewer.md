@@ -1,4 +1,4 @@
-# Lessons: Ureviewer
+# Lessons: reviewer
 
 Read before every reviewer task. Format and statuses: `skills/lesson/SKILL.md`. Newest entries at the bottom.
 
