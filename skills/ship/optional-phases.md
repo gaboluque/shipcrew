@@ -20,7 +20,7 @@ If `review.botRounds` > 0: for each round, wait for the bot with a background `g
 
 ## 9. Test on staging (optional)
 
-Only if the user says it's deployed. Dispatch the `tester` subagent with the ticket, a synthetic test account and the environment. Route failed steps to their owners (cap 3).
+Only if the user says it's deployed. Run `/shipcrew:tester <change>` (or dispatch the `tester` subagent) with the ticket, a synthetic test account and the environment. Route failed steps to their owners (cap 3).
 
 ## 10. Monitor (optional)
 

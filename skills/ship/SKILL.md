@@ -49,7 +49,7 @@ When the user says "no push until I review" (or similar) at any point, create th
 
 ## Skills you can't run
 
-`/shipcrew:triage-comments`, `/shipcrew:review`, `/shipcrew:monitor` and `/shipcrew:ship` are typed by the user; you may be unable to invoke them. Then do the work from the skill's file if it is read-only, or print the exact line for the user to type (for example `/shipcrew:triage-comments 123`) and stop. No explanation of why.
+`/shipcrew:triage-comments`, `/shipcrew:review`, `/shipcrew:tester`, `/shipcrew:monitor` and `/shipcrew:ship` are typed by the user; you may be unable to invoke them. Then do the work from the skill's file if it is read-only, or print the exact line for the user to type (for example `/shipcrew:triage-comments 123`) and stop. No explanation of why.
 
 ## Polling
 

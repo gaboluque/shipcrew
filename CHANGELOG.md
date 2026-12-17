@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/), and the project uses semantic versioning.
 
+## [0.3.29] - 2026-12-17
+
+### Added
+
+- `/shipcrew:tester <change> [env]`: runs the existing `tester` agent on demand. It checks the environment is not production, settles a synthetic account, confirms the build is deployed, and reports pass or fail per acceptance criterion to `PLAN/reports/tester.md`. Previously the tester was reachable only through the captain.
+
 ## [0.3.28] - 2026-12-11
 
 ### Added

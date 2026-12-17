@@ -59,6 +59,7 @@ See [docs/QUICKSTART.md](docs/QUICKSTART.md) for a 10-minute walkthrough.
 | `/shipcrew:retro [days]` | Mine past conversations for corrections and propose lessons, hooks and config changes |
 | `/shipcrew:improve-reviewer [reviewers:..] [count:n]` | Mine teammates' real PR reviews into per-reviewer reports and merge the checks the team enforces into the project's `.shipcrew/review/` files |
 | `/shipcrew:review [pr]` | Review a diff or PR |
+| `/shipcrew:tester <change> [env]` | Exercise a deployed change in staging with a synthetic account, pass or fail per acceptance criterion |
 | `/shipcrew:monitor <change>` | Check the error tracker after a deploy |
 | `/shipcrew:lesson <what went wrong>` | Record a correction as a rule |
 
