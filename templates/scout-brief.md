@@ -8,6 +8,9 @@ _Prepared by the scout on <date> for <audience>. Status: draft for discussion. `
 ## The problem and who has it
 <Who is affected, what they do today, what it costs them or us. Numbers where we have them (how many people, how often), with the source. No jargon.>
 
+## The big picture
+<A small plain diagram (boxes and arrows, or a short numbered flow) of the pieces involved and where the problem sits. Then three short lists. **Already have:** what exists that does part of this, and how far it gets. **Where it really starts:** the root cause, and whether the obvious fix would only patch the symptom. **How the pieces match:** reuse as is, change at the source, genuinely missing. Technical pointers in brackets only where a decision depends on them.>
+
 ## Current state
 <What already exists that this builds on, what is missing, and anything surprising, in plain words and in the flow of the story. Close precedents: the nearest thing we already built and how it went. Limits of any outside service we rely on, with the link to its docs. Only where a decision hangs on a technical fact, add the pointer in brackets, for example "(`path:line`)" or "(#PR)". No other code references.>
 
@@ -36,11 +39,12 @@ Who and what data is affected (sensitive data yes or no), how we release it (all
 Include what could go wrong for users, for the business and for delivery (dependencies, unknowns, people).
 
 ## Options we considered
-| Option | What it is | Gains | Gives up | Size |
-|---|---|---|---|---|
-| **A (recommended)** | | | | S / M / L |
-| B | | | | |
-| Do nothing | | | | |
+| Option | What it is | Reuses | Fixes | Gains | Gives up | Size |
+|---|---|---|---|---|---|---|
+| **A (recommended)** | | <what we already have> | cause / symptom | | | S / M / L |
+| B (simplest) | | | | | | |
+| C (most robust) | | | | | | |
+| Do nothing | | | | | | |
 
 **Why A:** <two sentences>. **What would change our mind:** <one line>.
 

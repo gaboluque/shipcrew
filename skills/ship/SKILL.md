@@ -124,15 +124,15 @@ Everything between G1 and G2 runs without the user.
 
 ### 1. Interview (you, in the main session)
 
-Follow [interview.md](interview.md). Start from `ticket-source.md`, answer what the code can answer yourself (a read-only subagent can search), then ask the user the rest, one question at a time, with a recommendation. Settle **success and safety** (what "worked" means once live, what must not get worse) before any design question. Cap: 15 questions plus the design interview.
+Follow [interview.md](interview.md). Dispatch the `scout` first to bring back the code, baselines, risks and three approaches, then grill the user on what it could not settle, one question at a time, with a recommendation. Settle **success and safety** before any design question. Then present **three approaches** (simplest, most robust, one more) and let the user pick. Cap: 15 questions plus the design interview.
 
 ### 1b. Prototype the approaches (optional)
 
-Complex or open-ended tickets only (several plausible designs, a new boundary, a scale question), or when the user asks. Read `prototype.mode` in config (`off`, `ask` default, `auto`). Details: [optional-phases.md](optional-phases.md), section 1b. Skip silently when one approach is obvious.
+Complex tickets only, or when the user asks; it sketches the three approaches. Read `prototype.mode` in config (`off`, `ask` default, `auto`). Details: [optional-phases.md](optional-phases.md), section 1b. Skip silently when one approach is obvious.
 
 ### 2. Lock the ticket → G1
 
-Write `PLAN/ticket.md` from `${CLAUDE_PLUGIN_ROOT}/templates/ticket.md`: source, stakeholder summary, context, success and safety (the signals with baseline and target, the guardrails, rollout), ACs, out of scope, approach (simplest design, chosen and rejected options, trade-offs, security/reliability/cost), test strategy (with failure scenarios), interfaces, UI design (if any), routing (which implementer owns what), monitoring points, **rollback and recovery**, ship defaults. Re-run the size check. The user says `go` or asks for edits.
+Write `PLAN/ticket.md` from `${CLAUDE_PLUGIN_ROOT}/templates/ticket.md`: source, stakeholder summary, context, success and safety (the signals with baseline and target, the guardrails, rollout), ACs, out of scope, approach (the three options, the one the user picked, trade-offs, security/reliability/cost), test strategy (with failure scenarios), interfaces, UI design (if any), routing (which implementer owns what), monitoring points, **rollback and recovery**, ship defaults. Re-run the size check. The user says `go` or asks for edits.
 
 ### 3. Build (implementer subagents)
 

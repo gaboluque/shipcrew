@@ -38,7 +38,7 @@ flowchart TD
 | # | Phase | Who | Output | Done when |
 |---|---|---|---|---|
 | 0 | Intake | Captain | `ticket-source.md`, `change` name | Ticket fetched, branch valid, tree clean |
-| 1 | Interview | Captain + you | Settled decisions | Problem, success signals and safety guardrails settled first; then every branch of the decision tree is closed, or 15 questions reached |
+| 1 | Interview | Captain + you | Settled decisions | Scout runs first; problem, success signals and safety guardrails settled first; three approaches (simplest, most robust, a third) presented for you to pick; then every branch of the decision tree is closed, or 15 questions reached |
 | 2 | Lock | Captain | `ticket.md` | **G1:** you say `go` |
 | 3 | Build | Implementers | Tests, code, one commit per app, red-proof files | Tests green, app checks pass, each test fails without the change |
 | 4 | Review | Reviewer | Report with verdict | `approve` within 3 loops |

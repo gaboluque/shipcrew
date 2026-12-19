@@ -36,8 +36,18 @@ Or: `No measurable signal: <why, and what we look at instead>`.
 - <explicitly not doing>
 
 ## Approach
-- Simplest design that meets the criteria: <it, or why something bigger is needed>
-- Chosen: <option and why> · Rejected: <option: reason>
+Big picture: <where the problem really starts, what already exists that does part of it>
+
+Three approaches were presented; the user picked one.
+
+| | Simplest | Most robust | Third |
+|---|---|---|---|
+| Idea | <one line> | <one line> | <one line> |
+| Reuses · fixes cause or symptom | <existing code · cause/symptom> | <...> | <...> |
+| Gain / give up | <...> | <...> | <...> |
+| Size · risk · rollback | <S/M/L · ... · ...> | <...> | <...> |
+
+- Chosen: <option and why, picked by the user> · Rejected: <the other two: reason each>
 - Trade-offs: <what we gain, what we give up, for each important decision>
 - Security, reliability, running cost: <one line each; cost at expected volume and 10x>
 

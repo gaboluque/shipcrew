@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/), and the project uses semantic versioning.
 
+## [0.3.30] - 2026-12-19
+
+### Changed
+
+- `/shipcrew:ship` now runs the `scout` first, on every ticket, to bring back the code, baselines, risks and alternatives, then grills the user only on what the scout could not settle. The brief is saved to `PLAN/scout-brief.md`.
+- Every ticket presents **three approaches** before it is locked: the simplest, the most robust, and a genuinely different third, side by side with gains, costs, size, risk and rollback, with a recommendation. The user picks (or combines); the choice and the two rejected options go in the ticket's **Approach** section. Prototypes, when used, sketch these three.
+- The scout now draws **the big picture** first: the pieces involved and how they connect, what already exists that does part of the job, where the problem really starts (root cause, and whether the obvious fix would only patch a symptom), and how the pieces match. It is a new section in `templates/scout-brief.md`. Every option states what existing code it reuses and whether it fixes the cause or the symptom; a symptom fix must be labeled a patch. The captain verifies those claims against the code before presenting. The reviewer flags rebuilds and patches against the ticket's Approach.
+
 ## [0.3.29] - 2026-12-17
 
 ### Added
